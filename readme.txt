@@ -111,6 +111,14 @@ WooCommerce is a trademark of Automattic Inc. ChatGPT is a trademark of OpenAI. 
 
 Yes, as a second channel. WooCommerce's new order e-mail depends on your server's mail (or SMTP plugin): when that breaks, the e-mail silently never arrives. Nextial Order Events does not use e-mail at all: your store notifies ChatGPT directly over HTTPS, so you still hear about every order. It does not repair your mail; for that, check WooCommerce → Settings → Emails and your SMTP settings.
 
+= The "New order" e-mail crashes with a fatal error at checkout. Do I still hear about the order? =
+
+Yes. If another plugin breaks WooCommerce's e-mail templates (for example an "Emogrifier" or CSS-inliner fatal error), the customer may see an error page, but the order is saved and Nextial Order Events still notifies ChatGPT. We tested this on WooCommerce 11.3.1, with and without HPOS. To fix the e-mail itself, deactivate plugins one by one to find the one that loads a conflicting library.
+
+= Can I be told when an order is paid, cancelled or refunded? =
+
+The free plugin sends **order.created** for every new order. Nextial Order Events Pro adds **order.status_changed** (optionally only for one status, such as Processing for "paid" or Cancelled), **order.refunded** and **order.payment_failed**, so ChatGPT tells you about these moments too, with no extra e-mail rules.
+
 = ChatGPT says the plugin has no events, or doesn't see new ones =
 
 ChatGPT keeps a copy of the plugin's tools and events. After installing or updating Nextial Order Events (or an add-on), open ChatGPT Settings → Plugins → your store → **Refresh tools**, then start a new Work chat. If needed, mention the events explicitly, for example: "@YourStore use the plugin's MCP events: tell me here whenever a new order arrives."
