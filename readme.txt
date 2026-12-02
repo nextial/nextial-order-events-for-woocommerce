@@ -155,6 +155,10 @@ The sign-in page runs in your browser, but the tools are fetched by the assistan
 
 Your server must let WordPress answer `/.well-known/oauth-protected-resource/...` and `/.well-known/oauth-authorization-server/...`. Some hosts reserve `/.well-known/`. Meanwhile you can use the secret URL option.
 
+= WooCommerce 11.4 lets AI agents manage my store. Do I still need this plugin? =
+
+They do different jobs. WooCommerce 11.4 adds abilities that an agent can use when you ask it something: look up, create or edit orders, coupons and customers. It does not tell the agent when something happens. Nextial Order Events does: new orders (free) and, with the Pro add-on, failed payments, refunds and the other events above reach ChatGPT or Claude the moment they happen, without you asking. The two work side by side: tested together with WooCommerce 11.4 beta (no route or ability conflicts).
+
 = WooCommerce is moving its built-in MCP endpoint to the MCP Adapter. Does this plugin still work? =
 
 Yes. Nextial Order Events has its own endpoint and does not use WooCommerce's built-in MCP endpoint or REST API keys. The MCP Adapter lets an assistant read store data when you ask; Nextial Order Events adds events, so the assistant is told when something happens (for example a new order). The two can be used side by side.
