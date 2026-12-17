@@ -157,7 +157,7 @@ Your server must let WordPress answer `/.well-known/oauth-protected-resource/...
 
 = WooCommerce 11.4 lets AI agents manage my store. Do I still need this plugin? =
 
-They do different jobs. WooCommerce 11.4 adds abilities that an agent can use when you ask it something: look up, create or edit orders, coupons and customers. It does not tell the agent when something happens. Nextial Order Events does: new orders (free) and, with the Pro add-on, failed payments, refunds and the other events above reach ChatGPT or Claude the moment they happen, without you asking. The two work side by side: tested together with WooCommerce 11.4 beta (no route or ability conflicts).
+They do different jobs. WooCommerce 11.4 adds abilities that an agent can use when you ask it something: look up, create or edit orders, coupons and customers. It does not tell the agent when something happens. Nextial Order Events does: new orders (free) and, with the Pro add-on, failed payments, refunds and the other events above reach ChatGPT or Claude the moment they happen, without you asking. The two work side by side: tested together with WooCommerce 11.4 beta and again with 11.4.1 (no route or ability conflicts).
 
 = WooCommerce is moving its built-in MCP endpoint to the MCP Adapter. Does this plugin still work? =
 
