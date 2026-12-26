@@ -44,7 +44,7 @@ The settings page (WooCommerce → Nextial Order Events) includes a full self-te
 ## Requirements and limits
 
 - WooCommerce, PHP 7.4+, WordPress 6.5+, HTTPS.
-- A paid ChatGPT plan with Work chats (Plus or higher at the time of writing). On the free plan only the read-only tools work.
+- A ChatGPT account with Work chats that can add custom MCP servers (ChatGPT on the web: Plugins → Add → Add custom MCP server). In December 2026 OpenAI's help page names Business and Enterprise/Edu and does not mention Plus or Pro: check for that button first.
 - ChatGPT "dots" are not available in the EU, Switzerland and the UK yet; Work chats work there (tested from Italy).
 
 ## Extending

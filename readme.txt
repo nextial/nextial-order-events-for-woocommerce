@@ -12,7 +12,7 @@ WooCommerce MCP server for ChatGPT: a new order alert the moment an order arrive
 
 == Description ==
 
-**Before you install, you need:** a ChatGPT plan with **Work** chats and custom MCP servers (ChatGPT **Plus** or higher), WooCommerce, and a site on **HTTPS**. On the free ChatGPT plan ChatGPT can read your orders but cannot react to new ones.
+**Before you install, you need:** a ChatGPT account that can add **custom MCP servers** and has **Work** chats, WooCommerce, and a site on **HTTPS**. Check first: in ChatGPT on the web open **Plugins → Add**; if you see **Add custom MCP server**, you can connect your store. OpenAI's help page currently names Business and Enterprise/Edu for this and does not mention Plus or Pro (see the FAQ).
 
 Nextial Order Events is a WooCommerce MCP server and ChatGPT integration built on **MCP Events**, the new way for ChatGPT to react when something changes in a connected app. Instead of waiting for you to ask, your store sends ChatGPT a signed new order notification and ChatGPT acts on it.
 
@@ -76,7 +76,7 @@ The settings page has a **self-test** (full subscribe → verify → signed deli
 = Requirements =
 
 * WooCommerce.
-* A ChatGPT plan that includes **Work** chats and custom MCP servers (developer mode). At the time of writing that means ChatGPT **Plus** or higher. On the free plan ChatGPT can use the read-only tools, but cannot subscribe to events.
+* For live alerts: a ChatGPT account with **Work** chats and **Add custom MCP server** under Plugins → Add (ChatGPT on the web). OpenAI decides which plans have it and has changed this more than once: see "Which ChatGPT plan do I need?" in the FAQ. Claude can connect too, for questions and scheduled checks.
 * For OAuth sign-in: pretty permalinks (any setting other than "Plain"). Without them you can still connect with a secret URL.
 * Your site must be reachable over HTTPS.
 
@@ -125,7 +125,7 @@ ChatGPT keeps a copy of the plugin's tools and events. After installing or updat
 
 = Which ChatGPT plan do I need? =
 
-Event-triggered tasks run in ChatGPT Work chats, which are available on paid plans (Plus and above). On the free plan the read-only tools work, but ChatGPT cannot subscribe to events.
+One where ChatGPT on the web shows **Plugins → Add → Add custom MCP server**, and that has Work chats. In December 2026 [OpenAI's help page](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt) says custom MCP servers are available for Business and Enterprise/Edu, and does not mention Plus or Pro. We have not confirmed whether Plus and Pro accounts can still add one, so look for that button before you install. In a workspace, an admin may have to allow it. If you don't have it, you can connect Claude instead: it reads orders and stock when you ask or on a schedule, but does not get live alerts through its connectors.
 
 = Does it work outside the US? =
 
