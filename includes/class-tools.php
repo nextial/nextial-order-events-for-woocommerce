@@ -32,7 +32,7 @@ class Nextial_OE_Tools {
 			array(
 				'name'        => 'list_recent_orders',
 				'title'       => 'List recent orders',
-				'description' => 'List the most recent WooCommerce orders, newest first, optionally filtered by status. For "what is new since last time" (e.g. a scheduled task that runs every hour): pass since (orders created after it) and/or updated_since (orders changed after it, e.g. new status), then store checked_at from the result and pass it as since next time.',
+				'description' => 'List the most recent WooCommerce orders, newest first, optionally filtered by status. For "what is new since last time" (e.g. a scheduled task that runs every hour): pass since (orders created after it) and/or updated_since (orders changed after it, e.g. new status), then store checked_at from the result and pass it as since next time. Checkouts that were started but never placed are not listed.',
 				'inputSchema' => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -61,7 +61,7 @@ class Nextial_OE_Tools {
 			array(
 				'name'        => 'list_low_stock_products',
 				'title'       => 'List low-stock products',
-				'description' => 'List products whose stock is at or below the store low-stock threshold, including out-of-stock ones.',
+				'description' => 'List products and variations whose stock is at or below their low-stock threshold (their own, or the store one), including out-of-stock ones. Lowest stock first.',
 				'inputSchema' => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -123,6 +123,9 @@ class Nextial_OE_Tools {
 				);
 				if ( ! empty( $args['status'] ) ) {
 					$query['status'] = array( 'wc-' . sanitize_key( preg_replace( '/^wc-/', '', $args['status'] ) ) );
+				} else {
+					// Block-checkout drafts are carts, not orders.
+					$query['status'] = array_values( array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-checkout-draft' ) ) );
 				}
 				foreach ( array( 'since' => 'date_created', 'updated_since' => 'date_modified' ) as $arg => $field ) {
 					if ( ! isset( $args[ $arg ] ) || '' === $args[ $arg ] ) {
@@ -137,13 +140,20 @@ class Nextial_OE_Tools {
 				if ( isset( $query['date_modified'] ) && ! isset( $query['date_created'] ) ) {
 					$query['orderby'] = 'modified';
 				}
-				$ids      = wc_get_orders( $query );
+				$ids = wc_get_orders( $query );
+				if ( isset( $query['date_created'] ) ) {
+					$ids = self::add_late_placed( $ids, $query, (int) substr( $query['date_created'], 2 ) );
+				}
 				$has_more = count( $ids ) > $limit;
 				$orders   = array();
 				foreach ( array_slice( $ids, 0, $limit ) as $id ) {
 					$p = Nextial_OE_Events::order_payload( $id );
 					if ( $p ) {
 						unset( $p['items'] );
+						$placed = (int) wc_get_order( $id )->get_meta( Nextial_OE_Events::PLACED_META );
+						if ( $placed ) {
+							$p['placed_at'] = gmdate( DATE_ATOM, $placed );
+						}
 						$orders[] = $p;
 					}
 				}
@@ -156,31 +166,90 @@ class Nextial_OE_Tools {
 			case 'list_low_stock_products':
 				$limit     = isset( $args['limit'] ) ? max( 1, min( 50, (int) $args['limit'] ) ) : 20;
 				$threshold = (int) get_option( 'woocommerce_notify_low_stock_amount', 2 );
-				$ids       = wc_get_products(
-					array(
-						'limit'        => 200,
-						'manage_stock' => true,
-						'return'       => 'ids',
-						'status'       => 'publish',
-					)
-				);
-				$items = array();
-				foreach ( $ids as $id ) {
+				$ids       = self::low_stock_ids( $threshold, $limit + 1 );
+				$items     = array();
+				foreach ( array_slice( $ids, 0, $limit ) as $id ) {
 					$product = wc_get_product( $id );
-					$qty     = $product ? $product->get_stock_quantity() : null;
-					if ( null !== $qty && $qty <= $threshold ) {
-						$items[] = Nextial_OE_Events::product_payload( $id, $qty <= 0 );
+					if ( ! $product ) {
+						continue;
 					}
-					if ( count( $items ) >= $limit ) {
-						break;
-					}
+					$item                        = Nextial_OE_Events::product_payload( $id, (float) $product->get_stock_quantity() <= 0 );
+					$item['low_stock_threshold'] = (int) wc_get_low_stock_amount( $product );
+					$items[]                     = $item;
 				}
 				return array(
 					'threshold' => $threshold,
 					'products'  => $items,
+					'has_more'  => count( $ids ) > $limit,
 				);
 		}
 		return new WP_Error( 'nextial_oe_unknown_tool', 'Unknown tool: ' . $name );
+	}
+
+	/**
+	 * Add orders placed after $since from a checkout opened before it. Older
+	 * WooCommerce versions save a draft when the checkout page opens, and the
+	 * order keeps that earlier date.
+	 *
+	 * @param int[] $ids   Orders created since then.
+	 * @param array $query wc_get_orders() arguments used for them.
+	 * @param int   $since Unix timestamp.
+	 * @return int[] Newest first, by the moment they were placed.
+	 */
+	private static function add_late_placed( array $ids, array $query, $since ) {
+		$query['date_created'] = '<' . $since;
+		$query['meta_key']     = Nextial_OE_Events::PLACED_META; // phpcs:ignore WordPress.DB.SlowDBQuery
+		$query['meta_value']   = (string) $since; // phpcs:ignore WordPress.DB.SlowDBQuery
+		$query['meta_compare'] = '>=';
+		$late                  = wc_get_orders( $query );
+		if ( empty( $late ) ) {
+			return $ids;
+		}
+		$when = array();
+		foreach ( array_unique( array_merge( $ids, $late ) ) as $id ) {
+			$order = wc_get_order( $id );
+			if ( $order ) {
+				$created     = $order->get_date_created();
+				$placed      = (int) $order->get_meta( Nextial_OE_Events::PLACED_META );
+				$when[ $id ] = $placed ? $placed : ( $created ? $created->getTimestamp() : 0 );
+			}
+		}
+		arsort( $when );
+		return array_keys( $when );
+	}
+
+	/**
+	 * Published products and variations at or below their low-stock threshold:
+	 * their own, else the parent's (variations), else the store one. Same rule
+	 * as wc_get_low_stock_amount(), in one query so large catalogues work too.
+	 *
+	 * @param int $threshold Store threshold.
+	 * @param int $limit     Maximum rows.
+	 * @return int[] Lowest stock first.
+	 */
+	private static function low_stock_ids( $threshold, $limit ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT l.product_id, l.stock_quantity
+				FROM {$wpdb->prefix}wc_product_meta_lookup l
+				INNER JOIN {$wpdb->posts} p ON p.ID = l.product_id
+				LEFT JOIN {$wpdb->posts} parent ON parent.ID = p.post_parent
+				LEFT JOIN {$wpdb->postmeta} own ON own.post_id = p.ID AND own.meta_key = '_low_stock_amount'
+				LEFT JOIN {$wpdb->postmeta} up ON up.post_id = p.post_parent AND up.meta_key = '_low_stock_amount' AND p.post_type = 'product_variation'
+				WHERE l.stock_quantity IS NOT NULL
+				AND p.post_status = 'publish'
+				AND ( p.post_type = 'product' OR ( p.post_type = 'product_variation' AND parent.post_status = 'publish' ) )
+				AND l.stock_quantity <= CAST( COALESCE( NULLIF( own.meta_value, '' ), NULLIF( up.meta_value, '' ), %d ) AS SIGNED )
+				ORDER BY l.stock_quantity ASC, l.product_id DESC
+				LIMIT %d",
+				$threshold,
+				$limit
+			)
+		);
+		// phpcs:enable WordPress.DB
+		return array_map( 'intval', $ids );
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: woocommerce, chatgpt, mcp, order notifications, new order alert
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -174,6 +174,13 @@ Nextial Order Events implements the open Model Context Protocol (2026-07-28, wit
 3. The built-in self-test, test receiver and delivery log.
 
 == Changelog ==
+
+= 1.0.13 =
+* Fixed: `list_recent_orders` listed checkouts that were started but never placed (WooCommerce "Draft" orders from the block checkout) as if they were orders. They are now left out.
+* Fixed: with `since`, an order could be missed when the checkout had been opened before that moment and the order placed after it, because the order keeps the earlier date (older WooCommerce versions, e.g. 10.0). These orders are now listed, with a `placed_at` time. Applies to orders placed after this update.
+* Fixed: `list_low_stock_products` skipped product variations, ignored the low-stock threshold set on a single product, and only looked at the 200 newest products that manage stock. It now covers the whole catalogue, lowest stock first, and says if there are more.
+* Fixed: the edit link of a variation now opens its product.
+* New order notifications were not affected: tested with real purchases on WooCommerce 11.4.1 and 10.0.4, block and classic checkout.
 
 = 1.0.12 =
 * The "Pro" link on the settings page and in the Plugins list now opens the 7-day free trial checkout directly (no card needed), instead of a product page. Developers can change it with the `nextial_oe_pro_url` filter.

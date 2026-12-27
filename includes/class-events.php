@@ -14,14 +14,22 @@ defined( 'ABSPATH' ) || exit;
 
 class Nextial_OE_Events {
 
+	/** When an order was placed, kept only if its checkout had been opened earlier (Unix time). */
+	const PLACED_META = '_nextial_oe_placed_at';
+
+	/** @var array<int,int> order id => moment it was placed, waiting to be checked */
+	private static $placed = array();
+
 	/** @var array<string,array> queued occurrences, keyed for de-duplication */
 	private static $queue = array();
 
 	public static function init() {
 		// New orders: classic checkout, block checkout, admin/REST-created orders.
 		add_action( 'woocommerce_new_order', array( __CLASS__, 'on_new_order' ), 20, 1 );
+		add_action( 'woocommerce_new_order', array( __CLASS__, 'note_placed' ), 10, 1 );
 		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'on_new_order' ), 20, 1 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'on_store_api_order' ), 20, 1 );
+		add_action( 'shutdown', array( __CLASS__, 'save_placed' ), 4 );
 		add_action( 'shutdown', array( __CLASS__, 'flush' ), 5 );
 	}
 
@@ -144,6 +152,34 @@ class Nextial_OE_Events {
 			$order_id = $order_id->get_id();
 		}
 		self::enqueue( 'order.created', 'order', (int) $order_id );
+	}
+
+	/** woocommerce_new_order also fires when a draft becomes a real order. */
+	public static function note_placed( $order_id ) {
+		self::$placed[ (int) $order_id ] = time();
+	}
+
+	/**
+	 * Remember when an order was placed if its date is earlier (block checkout
+	 * draft), so list_recent_orders does not miss it. The order date is not touched.
+	 */
+	public static function save_placed() {
+		$placed       = self::$placed;
+		self::$placed = array();
+		if ( ! function_exists( 'wc_get_order' ) ) {
+			return;
+		}
+		foreach ( $placed as $order_id => $time ) {
+			$order = wc_get_order( $order_id );
+			if ( ! $order || 'store-api' !== $order->get_created_via() || $order->has_status( array( 'checkout-draft', 'auto-draft', 'trash' ) ) || $order->get_meta( self::PLACED_META ) ) {
+				continue;
+			}
+			$created = $order->get_date_created();
+			if ( $created && $created->getTimestamp() < $time ) {
+				$order->update_meta_data( self::PLACED_META, $time );
+				$order->save_meta_data();
+			}
+		}
 	}
 
 	public static function on_store_api_order( $order ) {
@@ -270,14 +306,15 @@ class Nextial_OE_Events {
 		if ( ! $product ) {
 			return null;
 		}
-		$qty = $product->get_stock_quantity();
+		$qty     = $product->get_stock_quantity();
+		$edit_id = $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id(); // Variations are edited in their product.
 		return array(
 			'product_id'     => (int) $product->get_id(),
 			'name'           => (string) $product->get_name(),
 			'sku'            => (string) $product->get_sku(),
 			'stock_quantity' => null === $qty ? null : (int) $qty,
 			'out_of_stock'   => (bool) $out_of_stock,
-			'admin_url'      => (string) admin_url( 'post.php?post=' . $product->get_id() . '&action=edit' ),
+			'admin_url'      => (string) admin_url( 'post.php?post=' . $edit_id . '&action=edit' ),
 		);
 	}
 
