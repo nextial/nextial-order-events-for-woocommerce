@@ -493,7 +493,7 @@ class Nextial_OE_Admin {
 				<ol>
 					<li><?php esc_html_e( 'In ChatGPT open Plugins → Add → "Add custom MCP server".', 'nextial-order-events-for-woocommerce' ); ?></li>
 					<li><?php esc_html_e( 'Paste this URL and choose Authentication "OAuth".', 'nextial-order-events-for-woocommerce' ); ?></li>
-					<li><?php esc_html_e( 'ChatGPT opens this site: sign in and press "Allow". Then, in a Work chat, ask for example "Tell me here whenever a new order arrives".', 'nextial-order-events-for-woocommerce' ); ?></li>
+					<li><?php esc_html_e( 'ChatGPT opens this site: sign in and press "Allow". Then, in a new conversation on the web, ask for example "Tell me here whenever a new order arrives".', 'nextial-order-events-for-woocommerce' ); ?></li>
 				</ol>
 				<p><input type="text" readonly class="large-text code nextial-oe-select" id="nextial-oe-url" value="<?php echo esc_attr( Nextial_OE_OAuth::resource() ); ?>"></p>
 				<p>

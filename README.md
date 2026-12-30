@@ -38,14 +38,14 @@ The settings page (WooCommerce → Nextial Order Events) includes a full self-te
 1. Install and activate the plugin, open **WooCommerce → Nextial Order Events** and copy the connection URL.
 2. In ChatGPT: **Plugins → Add → Add custom MCP server**, paste the URL, choose **OAuth**.
 3. Sign in on your site and press **Allow**.
-4. In a **Work** chat, type `@`, pick your store and ask: "Tell me here whenever a new order arrives."
+4. Start a new conversation in ChatGPT on the web, type `@`, pick your store and ask: "Tell me here whenever a new order arrives."
 5. Place a test order: ChatGPT writes in the chat by itself, usually within a few minutes.
 
 ## Requirements and limits
 
 - WooCommerce, PHP 7.4+, WordPress 6.5+, HTTPS.
-- A ChatGPT account with Work chats that can add custom MCP servers (ChatGPT on the web: Plugins → Add → Add custom MCP server). In December 2026 OpenAI's help page names Business and Enterprise/Edu and does not mention Plus or Pro: check for that button first.
-- ChatGPT "dots" are not available in the EU, Switzerland and the UK yet; Work chats work there (tested from Italy).
+- A ChatGPT account that can add custom MCP servers (ChatGPT on the web: Plugins → Add → Add custom MCP server). In December 2026 OpenAI's help page names Business and Enterprise/Edu and does not mention Plus or Pro: check for that button first.
+- You don't need a ChatGPT "dot" for the alerts. Tested end to end from Italy in November 2026, in a Work chat, before OpenAI merged Chat and Work (14 December 2026); not tested with dots.
 
 ## Extending
 

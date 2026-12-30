@@ -4,7 +4,7 @@ Tags: woocommerce, chatgpt, mcp, order notifications, new order alert
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ WooCommerce MCP server for ChatGPT: a new order alert the moment an order arrive
 
 == Description ==
 
-**Before you install, you need:** a ChatGPT account that can add **custom MCP servers** and has **Work** chats, WooCommerce, and a site on **HTTPS**. Check first: in ChatGPT on the web open **Plugins → Add**; if you see **Add custom MCP server**, you can connect your store. OpenAI's help page currently names Business and Enterprise/Edu for this and does not mention Plus or Pro (see the FAQ).
+**Before you install, you need:** a ChatGPT account that can add **custom MCP servers**, WooCommerce, and a site on **HTTPS**. Check first: in ChatGPT on the web open **Plugins → Add**; if you see **Add custom MCP server**, you can connect your store. OpenAI's help page currently names Business and Enterprise/Edu for this and does not mention Plus or Pro (see the FAQ).
 
 Nextial Order Events is a WooCommerce MCP server and ChatGPT integration built on **MCP Events**, the new way for ChatGPT to react when something changes in a connected app. Instead of waiting for you to ask, your store sends ChatGPT a signed new order notification and ChatGPT acts on it.
 
@@ -76,7 +76,7 @@ The settings page has a **self-test** (full subscribe → verify → signed deli
 = Requirements =
 
 * WooCommerce.
-* For live alerts: a ChatGPT account with **Work** chats and **Add custom MCP server** under Plugins → Add (ChatGPT on the web). OpenAI decides which plans have it and has changed this more than once: see "Which ChatGPT plan do I need?" in the FAQ. Claude can connect too, for questions and scheduled checks.
+* For live alerts: a ChatGPT account with **Add custom MCP server** under Plugins → Add (ChatGPT on the web). OpenAI decides which plans have it and has changed this more than once: see "Which ChatGPT plan do I need?" in the FAQ. Claude can connect too, for questions and scheduled checks.
 * For OAuth sign-in: pretty permalinks (any setting other than "Plain"). Without them you can still connect with a secret URL.
 * Your site must be reachable over HTTPS.
 
@@ -102,7 +102,7 @@ WooCommerce is a trademark of Automattic Inc. ChatGPT is a trademark of OpenAI. 
 2. Copy the connection URL.
 3. In ChatGPT open **Plugins → Add → Add custom MCP server**, paste the URL and choose **OAuth** as authentication.
 4. ChatGPT opens your site: sign in and press **Allow**.
-5. Switch to a **Work** chat, type `@` and pick your store, then ask for example: "Tell me here whenever a new order arrives."
+5. Start a new conversation in ChatGPT on the web, type `@` and pick your store, then ask for example: "Tell me here whenever a new order arrives."
 6. Place a test order (cash on delivery or bank transfer): ChatGPT writes in the chat by itself, usually within a few minutes (your store notifies ChatGPT within seconds; ChatGPT then runs the task).
 
 == Frequently Asked Questions ==
@@ -119,17 +119,21 @@ Yes. If another plugin breaks WooCommerce's e-mail templates (for example an "Em
 
 The free plugin sends **order.created** for every new order. Nextial Order Events Pro adds **order.status_changed** (optionally only for one status, such as Processing for "paid" or Cancelled), **order.refunded** and **order.payment_failed**, so ChatGPT tells you about these moments too, with no extra e-mail rules.
 
+= The instructions I found mention a "Work" chat. Where is it? =
+
+On 14 December 2026 OpenAI merged Chat and Work: there is no separate Work tab to look for any more. If your ChatGPT still shows one, use it. OpenAI's [documentation](https://developers.openai.com/plugins/build/mcp-events) says plugin events work in eligible conversations on the web, or in the desktop app when the task runs in the cloud. We tested live alerts before that change and have not repeated the test with a real account since.
+
 = ChatGPT says the plugin has no events, or doesn't see new ones =
 
-ChatGPT keeps a copy of the plugin's tools and events. After installing or updating Nextial Order Events (or an add-on), open ChatGPT Settings → Plugins → your store → **Refresh tools**, then start a new Work chat. If needed, mention the events explicitly, for example: "@YourStore use the plugin's MCP events: tell me here whenever a new order arrives."
+ChatGPT keeps a copy of the plugin's tools and events. After installing or updating Nextial Order Events (or an add-on), open ChatGPT Settings → Plugins → your store → **Refresh tools**, then start a new conversation on the web. If needed, mention the events explicitly, for example: "@YourStore use the plugin's MCP events: tell me here whenever a new order arrives."
 
 = Which ChatGPT plan do I need? =
 
-One where ChatGPT on the web shows **Plugins → Add → Add custom MCP server**, and that has Work chats. In December 2026 [OpenAI's help page](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt) says custom MCP servers are available for Business and Enterprise/Edu, and does not mention Plus or Pro. We have not confirmed whether Plus and Pro accounts can still add one, so look for that button before you install. In a workspace, an admin may have to allow it. If you don't have it, you can connect Claude instead: it reads orders and stock when you ask or on a schedule, but does not get live alerts through its connectors.
+One where ChatGPT on the web shows **Plugins → Add → Add custom MCP server**. In December 2026 [OpenAI's help page](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt) says custom MCP servers are available for Business and Enterprise/Edu, and does not mention Plus or Pro. We have not confirmed whether Plus and Pro accounts can still add one, so look for that button before you install. In a workspace, an admin may have to allow it. If you don't have it, you can connect Claude instead: it reads orders and stock when you ask or on a schedule, but does not get live alerts through its connectors.
 
 = Does it work outside the US? =
 
-Yes. It was tested end to end from Italy (EU). Note that ChatGPT "dots" (always-on agents) are not available everywhere; Nextial Order Events works with Work chats.
+Yes. It was tested end to end from Italy (EU) in November 2026. You don't need a ChatGPT "dot" (always-on agent) for the alerts; we have not tested them with dots.
 
 = Does Nextial Order Events send my customers' data to ChatGPT? =
 
@@ -174,6 +178,9 @@ Nextial Order Events implements the open Model Context Protocol (2026-07-28, wit
 3. The built-in self-test, test receiver and delivery log.
 
 == Changelog ==
+
+= 1.0.14 =
+* Setup instructions updated, on the settings page and here: OpenAI merged Chat and Work on 14 December 2026, so you no longer need to look for a "Work" chat. No other change.
 
 = 1.0.13 =
 * Fixed: `list_recent_orders` listed checkouts that were started but never placed (WooCommerce "Draft" orders from the block checkout) as if they were orders. They are now left out.
